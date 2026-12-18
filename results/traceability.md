@@ -16,4 +16,4 @@
 | REQ-012 | Tracking-error fault | MIL test | trackingErrorFault | PASS |
 | REQ-013 | Fault latch and reset | MIL test | faultLatchAndReset | PASS |
 | REQ-014 | Code generation | Code inspection (script) | tools/code_metrics.py + results/codegen.json | PASS |
-| REQ-015 | MIL/SIL equivalence | SIL back-to-back | sil/run_sil.sh + tools/b2b_compare.py | PASS |
+| REQ-015 | MIL/SIL equivalence | SIL back-to-back | scripts/run_sil_mode_b2b.m (Simulink SIL mode) + sil/run_sil.sh, tools/b2b_compare.py (gcc replay) | PASS |

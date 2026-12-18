@@ -31,6 +31,7 @@ def load_all():
         "ma": load("model_advisor.json"),
         "cg": load("codegen.json"),
         "sil": load("sil_toolchain.json"),
+        "silm": load("sil_mode_b2b.json"),
     }
 
 
@@ -46,6 +47,8 @@ def as_list(x):
 
 
 def fmt(v):
+    if isinstance(v, str):
+        return v
     if isinstance(v, bool):
         return "yes" if v else "no"
     if isinstance(v, int) or (isinstance(v, float) and v.is_integer() and abs(v) < 1e6):
@@ -75,7 +78,8 @@ def trace_rows(d):
         if rid == "REQ-014":
             ev, ok = "tools/code_metrics.py + results/codegen.json", code_checks(d)
         elif rid == "REQ-015":
-            ev, ok = "sil/run_sil.sh + tools/b2b_compare.py", d["b2b"]["overall"]["pass"]
+            ev = "scripts/run_sil_mode_b2b.m (Simulink SIL mode) + sil/run_sil.sh, tools/b2b_compare.py (gcc replay)"
+            ok = d["b2b"]["overall"]["pass"] and d["silm"]["overall"]["pass"]
         else:
             ev = ", ".join(t["name"] for t in linked)
             ok = bool(linked) and all(t["passed"] for t in linked)
@@ -93,6 +97,7 @@ def render_trace(d):
 
 def summary(d):
     mil, b2b, cm, cov, ma = d["mil"], d["b2b"]["overall"], d["cm"], d["cov"], d["ma"]
+    silm = d["silm"]["overall"]
     rows = trace_rows(d)
     return {
         "mil_tests_total": mil["total"],
@@ -107,6 +112,15 @@ def summary(d):
         "b2b_mode_mismatches": b2b["mismatches_mode"],
         "b2b_fault_code_mismatches": b2b["mismatches_fault_code"],
         "b2b_pass": b2b["pass"],
+        "sil_mode_scenarios": silm["scenarios"],
+        "sil_mode_samples": silm["total_samples"],
+        "sil_mode_max_abs_err_v_cmd": silm["max_abs_err_v_cmd"],
+        "sil_mode_max_abs_err_vel_est": silm["max_abs_err_vel_est"],
+        "sil_mode_mode_mismatches": silm["mismatches_mode"],
+        "sil_mode_fault_code_mismatches": silm["mismatches_fault_code"],
+        "sil_mode_bit_exact": silm["bit_exact"],
+        "sil_mode_pass": silm["pass"],
+        "sil_mode_compiler": f"{d['silm']['compiler']['name']} {d['silm']['compiler']['version']}",
         "openloop_vs_closedloop_max_diff": max(s["max_abs_diff_closed_vs_open_loop"]
                                                for s in as_list(d["ol"]["scenarios"])),
         "code_total_sloc": cm["total_sloc"],
@@ -131,7 +145,12 @@ def render_block(d):
     L.append(f"**MIL:** {s['mil_tests_passed']}/{s['mil_tests_total']} tests passed ("
              f"{s['mil_scenarios']} closed-loop scenarios plus an open-loop controller test of the "
              f"voltage limits). **Requirements:** {s['requirements_passed']}/"
-             f"{s['requirements_total']} verified. **MIL vs SIL:** {s['b2b_samples']} samples, "
+             f"{s['requirements_total']} verified. **MIL vs Simulink SIL mode** "
+             f"({s['sil_mode_compiler']}, Windows host): {s['sil_mode_samples']} samples, "
+             f"max |error| v_cmd = {fmt(s['sil_mode_max_abs_err_v_cmd'])} V, vel_est = "
+             f"{fmt(s['sil_mode_max_abs_err_vel_est'])} rad/s, mode/fault_code mismatches = "
+             f"{s['sil_mode_mode_mismatches']}/{s['sil_mode_fault_code_mismatches']}. "
+             f"**MIL vs gcc replay** ({d['sil']['compiler']}, Linux/WSL2): {s['b2b_samples']} samples, "
              f"max |error| v_cmd = {fmt(s['b2b_max_abs_err_v_cmd'])} V, vel_est = "
              f"{fmt(s['b2b_max_abs_err_vel_est'])} rad/s, mode/fault_code mismatches = "
              f"{s['b2b_mode_mismatches']}/{s['b2b_fault_code_mismatches']}.")
@@ -146,7 +165,46 @@ def render_block(d):
         L.append(f"| {t['name']} | {', '.join(as_list(t['requirements']))} | {ms} | "
                  f"{'PASS' if t['passed'] else 'FAIL'} |")
     L.append("")
-    L.append("### Back-to-back MIL vs SIL (generated C on the host PC)")
+    sm = d["silm"]
+    L.append("### Back-to-back 1: MIL vs Simulink SIL simulation mode (Windows host PC)")
+    L.append("")
+    cfg = sm["sil_config"]
+    L.append(f"Compiler (`mex.getCompilerConfigurations('C','Selected')`): {sm['compiler']['name']} "
+             f"{sm['compiler']['version']}. Toolchain: {cfg['toolchain_resolved']}, build configuration "
+             f"\"{cfg['BuildConfiguration']}\" (`{cfg['model_code_cflags']}`), `ProdHWDeviceType` = "
+             f"{cfg['ProdHWDeviceType']}.")
+    gc = sm["generated_code_vs_ert_build"]
+    L.append("")
+    L.append(f"Generated code vs the Linux x86-64 ERT build used by the gcc replay: identical apart from "
+             f"header comments: {', '.join(gc['identical_except_header_comments'])}; different: "
+             f"{', '.join(gc['different']) or 'none'} ({gc['note']})")
+    tol = sm["tolerance_abs"]
+    L.append("")
+    L.append(f"Tolerance: |v_cmd| <= {fmt(tol['v_cmd'])} V, |vel_est| <= {fmt(tol['vel_est'])} rad/s, "
+             "mode and fault_code exact.")
+    L.append("")
+    L.append("| Scenario | Samples | max abs err v_cmd [V] | max abs err vel_est [rad/s] | "
+             "bit-exact v_cmd / vel_est samples | mode mismatches | fault_code mismatches | Result |")
+    L.append("|---|---|---|---|---|---|---|---|")
+    for sc, r in sm["per_scenario"].items():
+        L.append(f"| {sc} | {r['samples']} | {fmt(r['max_abs_err_v_cmd'])} | {fmt(r['max_abs_err_vel_est'])} | "
+                 f"{r['bit_exact_samples_v_cmd']} / {r['bit_exact_samples_vel_est']} | {r['mismatches_mode']} | "
+                 f"{r['mismatches_fault_code']} | {'PASS' if r['pass'] else 'FAIL'} |")
+    o = sm["overall"]
+    L.append(f"| **total** | {o['total_samples']} | {fmt(o['max_abs_err_v_cmd'])} | {fmt(o['max_abs_err_vel_est'])} | "
+             f"{o['bit_exact_samples_v_cmd']} / {o['bit_exact_samples_vel_est']} | {o['mismatches_mode']} | "
+             f"{o['mismatches_fault_code']} | {'PASS' if o['pass'] else 'FAIL'} |")
+    prof = sm.get("host_execution_profile")
+    if prof:
+        st = prof["step_ns"]
+        L.append("")
+        L.append(f"Code execution profiling (SIL, {prof['step_calls']} `MotorCtrl_step` calls): "
+                 f"mean {fmt(st['mean'])} ns, median {fmt(st['median'])} ns, 99th percentile "
+                 f"{fmt(st['p99'])} ns, max {fmt(st['max'])} ns (timer resolution "
+                 f"{fmt(prof['timer_resolution_ns'])} ns). These are execution times on the "
+                 "Windows host PC (instrumented build, non-real-time OS), not target-processor timing.")
+    L.append("")
+    L.append("### Back-to-back 2: MIL vs generated C replayed with gcc (Linux x86-64, WSL2)")
     L.append("")
     tol = d["b2b"]["tolerance_abs"]
     L.append(f"Tolerance: |v_cmd| <= {fmt(tol['v_cmd'])} V, |vel_est| <= {fmt(tol['vel_est'])} rad/s, "
@@ -182,7 +240,7 @@ def render_block(d):
     ms = cm["misra_style"]
     L.append(f"| MISRA-style: goto statements / recursive functions / max parameters | "
              f"{ms['goto_statements']} / {len(ms['recursive_functions'])} / {ms['max_params']} |")
-    L.append(f"| SIL build compiler warnings (-Wall -Wextra) | {d['sil']['compiler_warnings']} |")
+    L.append(f"| gcc replay build compiler warnings (-Wall -Wextra) | {d['sil']['compiler_warnings']} |")
     L.append("")
     L.append("### Coverage (Simulink Coverage, input vectors of the 8 closed-loop MIL scenarios)")
     L.append("")
@@ -216,7 +274,8 @@ def render_summary_md(d):
     L.append(f"- MATLAB {env['matlab_version']}")
     L.append("- Products used: " + ", ".join(p["product"] for p in as_list(env["installed_products"])
                                              if p["product"] in USED))
-    L.append(f"- SIL host compiler: {d['sil']['compiler']} ({d['sil']['cflags']})")
+    L.append(f"- Simulink SIL mode compiler (Windows host): {s['sil_mode_compiler']}")
+    L.append(f"- gcc replay compiler (Linux/WSL2): {d['sil']['compiler']} ({d['sil']['cflags']})")
     L.append("")
     for k, v in s.items():
         L.append(f"- {k}: {fmt(v)}")

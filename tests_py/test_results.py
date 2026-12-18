@@ -8,8 +8,12 @@
   all its metrics pass
 * aggregate numbers (MIL totals, back-to-back maxima, coverage percentages,
   code-metric maxima) agree with their per-item data
+* the Simulink SIL-mode back-to-back result file exists, is unchanged (pinned
+  SHA-256), uses the same scenarios and sample counts as the gcc replay, and its
+  numbers appear in the README
 """
 import csv
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -141,3 +145,83 @@ def test_environment_products_licensed(data):
         assert prod in installed
     lic = env["license_test"]
     assert lic["Stateflow"] and lic["RTW_Embedded_Coder"] and lic["Simulink_Test"]
+
+
+# SHA-256 of results/sil_mode_b2b.json (LF line endings) as produced by
+# scripts/run_sil_mode_b2b.m. Update deliberately after re-running the SIL step.
+SIL_MODE_SHA256 = "20868137e1465fe2406ab645d4c6562b592a5acc99c8b8303b8df239e000465c"
+
+
+def test_sil_mode_result_file_present_and_unchanged():
+    f = RES / "sil_mode_b2b.json"
+    assert f.is_file(), "results/sil_mode_b2b.json missing: run scripts/run_sil_mode_b2b.m"
+    digest = hashlib.sha256(f.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    assert digest == SIL_MODE_SHA256, "results/sil_mode_b2b.json changed; re-check and re-pin"
+
+
+def test_sil_mode_aggregates(data):
+    b = data["silm"]
+    per = b["per_scenario"].values()
+    o = b["overall"]
+    assert o["scenarios"] == len(b["per_scenario"])
+    assert o["total_samples"] == sum(r["samples"] for r in per)
+    assert o["max_abs_err_v_cmd"] == max(r["max_abs_err_v_cmd"] for r in per)
+    assert o["max_abs_err_vel_est"] == max(r["max_abs_err_vel_est"] for r in per)
+    assert o["mismatches_mode"] == sum(r["mismatches_mode"] for r in per)
+    assert o["mismatches_fault_code"] == sum(r["mismatches_fault_code"] for r in per)
+    assert o["bit_exact_samples_v_cmd"] == sum(r["bit_exact_samples_v_cmd"] for r in per)
+    assert o["bit_exact_samples_vel_est"] == sum(r["bit_exact_samples_vel_est"] for r in per)
+    tol = b["tolerance_abs"]
+    for r in per:
+        assert r["pass"] == (r["max_abs_err_v_cmd"] <= tol["v_cmd"] and r["max_abs_err_vel_est"] <= tol["vel_est"]
+                             and r["mismatches_mode"] == 0 and r["mismatches_fault_code"] == 0)
+    assert o["pass"] == all(r["pass"] for r in per)
+    assert o["bit_exact"] == (o["bit_exact_samples_v_cmd"] == o["total_samples"]
+                              and o["bit_exact_samples_vel_est"] == o["total_samples"]
+                              and o["mismatches_mode"] == 0 and o["mismatches_fault_code"] == 0)
+    # same tolerance as the gcc replay comparison
+    assert tol == data["b2b"]["tolerance_abs"]
+
+
+def test_sil_mode_uses_same_vectors_as_gcc_replay(data):
+    silm, b2b = data["silm"]["per_scenario"], data["b2b"]["per_scenario"]
+    assert sorted(silm) == sorted(b2b) == sorted(as_list(data["mil"]["scenarios"]))
+    for sc in silm:
+        assert silm[sc]["samples"] == b2b[sc]["samples"], sc
+        # normal-mode run in the SIL script reproduces the MIL reference the gcc replay uses
+        assert silm[sc]["mil_vs_gcc_replay_reference_max_abs_diff"] == 0, sc
+    assert data["silm"]["overall"]["total_samples"] == data["b2b"]["overall"]["total_samples"]
+
+
+def test_sil_mode_compiler_and_config_recorded(data):
+    b = data["silm"]
+    assert b["compiler"]["name"] and b["compiler"]["version"]
+    assert b["sil_config"]["SystemTargetFile"] == "ert.tlc"
+    assert "Windows" in b["sil_config"]["ProdHWDeviceType"]
+    assert "Linux" in data["cg"]["config"]["ProdHWDeviceType"]
+    text = (RES / "sil_mode_b2b.json").read_text()
+    for bad in (":\\\\", "/Users/", "/home/", "AppData"):
+        assert bad not in text, bad
+
+
+def test_sil_mode_profile_is_labelled_host_only(data):
+    prof = data["silm"].get("host_execution_profile")
+    if prof is None:
+        pytest.skip("no profiling data")
+    assert "not target" in prof["note"]
+    st = prof["step_ns"]
+    assert 0 <= st["median"] <= st["p99"] <= st["max"]
+    assert prof["step_calls"] == data["silm"]["overall"]["total_samples"]
+
+
+def test_readme_reports_sil_mode_numbers(data):
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    s = make_report.summary(data)
+    head = (f"**MIL vs Simulink SIL mode** ({s['sil_mode_compiler']}, Windows host): "
+            f"{s['sil_mode_samples']} samples, max |error| v_cmd = "
+            f"{make_report.fmt(s['sil_mode_max_abs_err_v_cmd'])} V, vel_est = "
+            f"{make_report.fmt(s['sil_mode_max_abs_err_vel_est'])} rad/s, mode/fault_code mismatches = "
+            f"{s['sil_mode_mode_mismatches']}/{s['sil_mode_fault_code_mismatches']}.")
+    assert head in readme
+    assert "Back-to-back 1: MIL vs Simulink SIL simulation mode" in readme
+    assert "Back-to-back 2: MIL vs generated C replayed with gcc" in readme
