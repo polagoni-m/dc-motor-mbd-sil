@@ -202,7 +202,12 @@ def render_block(d):
                  f"mean {fmt(st['mean'])} ns, median {fmt(st['median'])} ns, 99th percentile "
                  f"{fmt(st['p99'])} ns, max {fmt(st['max'])} ns (timer resolution "
                  f"{fmt(prof['timer_resolution_ns'])} ns). These are execution times on the "
-                 "Windows host PC (instrumented build, non-real-time OS), not target-processor timing.")
+                 "Windows host PC (instrumented build, non-real-time OS), not target-processor timing. "
+                 "Most calls finish within one timer tick, so they are recorded as 0 ns: the median "
+                 "is below the timer resolution, the mean is an average of quantised ticks, and the "
+                 "maximum reflects OS scheduling and changes from run to run. The numbers only show "
+                 "that one step takes well under a microsecond on this PC; they are not a "
+                 "timing measurement.")
     L.append("")
     L.append("### Back-to-back 2: MIL vs generated C replayed with gcc (Linux x86-64, WSL2)")
     L.append("")

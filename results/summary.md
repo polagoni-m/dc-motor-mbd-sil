@@ -83,7 +83,7 @@ Tolerance: |v_cmd| <= 1.00e-04 V, |vel_est| <= 1.00e-04 rad/s, mode and fault_co
 | enable | 1201 | 0 | 0 | 1201 / 1201 | 0 | 0 | PASS |
 | **total** | 10708 | 0 | 0 | 10708 / 10708 | 0 | 0 | PASS |
 
-Code execution profiling (SIL, 10708 `MotorCtrl_step` calls): mean 63.89 ns, median 0 ns, 99th percentile 400 ns, max 15300 ns (timer resolution 100 ns). These are execution times on the Windows host PC (instrumented build, non-real-time OS), not target-processor timing.
+Code execution profiling (SIL, 10708 `MotorCtrl_step` calls): mean 63.89 ns, median 0 ns, 99th percentile 400 ns, max 15300 ns (timer resolution 100 ns). These are execution times on the Windows host PC (instrumented build, non-real-time OS), not target-processor timing. Most calls finish within one timer tick, so they are recorded as 0 ns: the median is below the timer resolution, the mean is an average of quantised ticks, and the maximum reflects OS scheduling and changes from run to run. The numbers only show that one step takes well under a microsecond on this PC; they are not a timing measurement.
 
 ### Back-to-back 2: MIL vs generated C replayed with gcc (Linux x86-64, WSL2)
 

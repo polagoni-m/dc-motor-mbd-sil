@@ -225,3 +225,5 @@ def test_readme_reports_sil_mode_numbers(data):
     assert head in readme
     assert "Back-to-back 1: MIL vs Simulink SIL simulation mode" in readme
     assert "Back-to-back 2: MIL vs generated C replayed with gcc" in readme
+    if data["silm"].get("host_execution_profile"):
+        assert "below the timer resolution" in readme and "not target-processor timing" in readme
