@@ -1,0 +1,158 @@
+{
+  "comparison": "MIL (MotorCtrl, normal mode) vs SIL (MotorCtrl top model in Simulink software-in-the-loop simulation mode; generated code compiled and run on the Windows host PC)",
+  "inputs": "controller inputs logged at 1 kHz during the 8 closed-loop MIL scenarios (build/b2b/<scenario>_cl.mat), the same vectors as the gcc replay in sil/run_sil.sh",
+  "compiler": {
+    "name": "MinGW64 Compiler (C)",
+    "version": "14.2.0",
+    "manufacturer": "GNU",
+    "source": "mex.getCompilerConfigurations('C','Selected')"
+  },
+  "matlab_version": "26.2.0.3476561 (R2026b) Update 3",
+  "sil_config": {
+    "SystemTargetFile": "ert.tlc",
+    "ProdHWDeviceType": "Intel->x86-64 (Windows64)",
+    "Toolchain": "Automatically locate an installed toolchain",
+    "BuildConfiguration": "Faster Builds",
+    "CodeInterfacePackaging": "Nonreusable function",
+    "DefaultParameterBehavior": "Inlined",
+    "SupportNonFinite": "off",
+    "toolchain_resolved": "MinGW64 | gmake (64-bit Windows)",
+    "model_code_cflags": "-fwrapv -m64 -Wno-error=incompatible-pointer-types -Wno-error=stringop-overflow -O0 -msse2 -fno-predictive-commoning"
+  },
+  "generated_code_vs_ert_build": {
+    "identical_except_header_comments": [
+      "MotorCtrl.c",
+      "MotorCtrl.h",
+      "MotorCtrl_private.h",
+      "MotorCtrl_types.h"
+    ],
+    "different": [
+      "rtwtypes.h"
+    ],
+    "note": "rtwtypes.h differs because the Windows64 hardware setting has a 32-bit long, so Embedded Coder omits the int64_T/uint64_T typedefs (not used by MotorCtrl)."
+  },
+  "tolerance_abs": {
+    "v_cmd": 0.0001,
+    "vel_est": 0.0001
+  },
+  "exact_match": [
+    "mode",
+    "fault_code"
+  ],
+  "overall": {
+    "scenarios": 8,
+    "total_samples": 10708,
+    "max_abs_err_v_cmd": 0,
+    "max_abs_err_vel_est": 0,
+    "mismatches_mode": 0,
+    "mismatches_fault_code": 0,
+    "bit_exact_samples_v_cmd": 10708,
+    "bit_exact_samples_vel_est": 10708,
+    "bit_exact": true,
+    "pass": true
+  },
+  "per_scenario": {
+    "step": {
+      "samples": 1501,
+      "max_abs_err_v_cmd": 0,
+      "bit_exact_samples_v_cmd": 1501,
+      "max_abs_err_vel_est": 0,
+      "bit_exact_samples_vel_est": 1501,
+      "mismatches_mode": 0,
+      "mismatches_fault_code": 0,
+      "pass": true,
+      "mil_vs_gcc_replay_reference_max_abs_diff": 0
+    },
+    "disturbance": {
+      "samples": 1501,
+      "max_abs_err_v_cmd": 0,
+      "bit_exact_samples_v_cmd": 1501,
+      "max_abs_err_vel_est": 0,
+      "bit_exact_samples_vel_est": 1501,
+      "mismatches_mode": 0,
+      "mismatches_fault_code": 0,
+      "pass": true,
+      "mil_vs_gcc_replay_reference_max_abs_diff": 0
+    },
+    "overcurrent": {
+      "samples": 1201,
+      "max_abs_err_v_cmd": 0,
+      "bit_exact_samples_v_cmd": 1201,
+      "max_abs_err_vel_est": 0,
+      "bit_exact_samples_vel_est": 1201,
+      "mismatches_mode": 0,
+      "mismatches_fault_code": 0,
+      "pass": true,
+      "mil_vs_gcc_replay_reference_max_abs_diff": 0
+    },
+    "undervoltage": {
+      "samples": 1001,
+      "max_abs_err_v_cmd": 0,
+      "bit_exact_samples_v_cmd": 1001,
+      "max_abs_err_vel_est": 0,
+      "bit_exact_samples_vel_est": 1001,
+      "mismatches_mode": 0,
+      "mismatches_fault_code": 0,
+      "pass": true,
+      "mil_vs_gcc_replay_reference_max_abs_diff": 0
+    },
+    "limp": {
+      "samples": 2001,
+      "max_abs_err_v_cmd": 0,
+      "bit_exact_samples_v_cmd": 2001,
+      "max_abs_err_vel_est": 0,
+      "bit_exact_samples_vel_est": 2001,
+      "mismatches_mode": 0,
+      "mismatches_fault_code": 0,
+      "pass": true,
+      "mil_vs_gcc_replay_reference_max_abs_diff": 0
+    },
+    "overtemp": {
+      "samples": 801,
+      "max_abs_err_v_cmd": 0,
+      "bit_exact_samples_v_cmd": 801,
+      "max_abs_err_vel_est": 0,
+      "bit_exact_samples_vel_est": 801,
+      "mismatches_mode": 0,
+      "mismatches_fault_code": 0,
+      "pass": true,
+      "mil_vs_gcc_replay_reference_max_abs_diff": 0
+    },
+    "overload": {
+      "samples": 1501,
+      "max_abs_err_v_cmd": 0,
+      "bit_exact_samples_v_cmd": 1501,
+      "max_abs_err_vel_est": 0,
+      "bit_exact_samples_vel_est": 1501,
+      "mismatches_mode": 0,
+      "mismatches_fault_code": 0,
+      "pass": true,
+      "mil_vs_gcc_replay_reference_max_abs_diff": 0
+    },
+    "enable": {
+      "samples": 1201,
+      "max_abs_err_v_cmd": 0,
+      "bit_exact_samples_v_cmd": 1201,
+      "max_abs_err_vel_est": 0,
+      "bit_exact_samples_vel_est": 1201,
+      "mismatches_mode": 0,
+      "mismatches_fault_code": 0,
+      "pass": true,
+      "mil_vs_gcc_replay_reference_max_abs_diff": 0
+    }
+  },
+  "host_execution_profile": {
+    "note": "Execution times of the generated code inside the SIL executable on the Windows host PC (x86-64, non-real-time OS, instrumented build). Host-PC numbers only; they are not target-processor timing.",
+    "timer_ticks_per_second": 1.0E+7,
+    "timer_resolution_ns": 100,
+    "step_calls": 10708,
+    "step_ns": {
+      "mean": 63.886813597310422,
+      "median": 0,
+      "p99": 400,
+      "max": 15300
+    },
+    "initialize_calls": 8,
+    "initialize_ns_max": 500
+  }
+}

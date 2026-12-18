@@ -60,6 +60,10 @@
     "Polyspace Bug Finder",
     "Polyspace Code Prover"
   ],
-  "matlab_c_compilers_installed": 0,
-  "note": "No MATLAB-supported C compiler was installed on the Windows host, so Simulink SIL simulation mode could not be used; generated code is compiled with gcc and replayed by a C harness instead (see sil/)."
+  "matlab_c_compilers_installed": 1,
+  "matlab_c_compiler_selected": {
+    "name": "MinGW64 Compiler (C)",
+    "version": "14.2.0"
+  },
+  "note": "The selected C compiler is used by Simulink software-in-the-loop (SIL) simulation mode (scripts/run_sil_mode_b2b.m). The generated ERT code is also compiled with gcc on Linux/WSL2 and replayed by a C harness (sil/)."
 }
