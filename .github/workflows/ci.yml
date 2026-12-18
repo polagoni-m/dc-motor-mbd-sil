@@ -1,0 +1,24 @@
+name: ci
+
+# MATLAB/Simulink steps run locally only (licensed tools). CI checks the
+# committed result files and the Python tooling.
+on:
+  push:
+  pull_request:
+
+jobs:
+  results-and-lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install pytest==8.3.4 ruff==0.8.4
+      - name: Lint Python
+        run: ruff check tools tests_py
+      - name: Check README and summaries match result files
+        run: python tools/make_report.py --check
+      - name: Result-file consistency tests
+        run: pytest -q tests_py
