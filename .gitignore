@@ -1,0 +1,20 @@
+# all generated artefacts: models (.slx built from .m), slprj cache, code, SIL binaries, vectors
+build/
+slprj/
+*.slx
+*.slxc
+*.autosave
+*.asv
+*.mldatx
+modeladvisor/
+sldv_output/
+slcov_output/
+m2m_*/
+codegen/
+*_ert_rtw/
+
+# python
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
