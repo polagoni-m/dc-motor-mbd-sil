@@ -16,11 +16,16 @@ servo, built in MATLAB/Simulink R2026b:
 - **Requirements** (`requirements/requirements.csv`) linked to
   **MIL tests** written as Simulink Test `sltest.TestCase` classes and tagged
   with requirement IDs; a traceability matrix is generated from the results.
-- **Embedded Coder** (ERT) code generation of the controller, then a host-PC
-  **software-in-the-loop back-to-back** check: the generated C is compiled with
-  gcc (Ubuntu under WSL2) and replayed against the MIL-logged controller inputs;
-  outputs are compared sample by sample against MIL. Simulink's built-in SIL
-  simulation mode is not used (see "How SIL is done here").
+- **Embedded Coder** (ERT) code generation of the controller, then two
+  independent host-PC **software-in-the-loop back-to-back** checks against MIL,
+  both driven by the controller inputs logged during closed-loop MIL and
+  compared sample by sample (see "How SIL is done here"):
+  1. **Simulink SIL simulation mode**: `MotorCtrl` is simulated as a top model
+     in `software-in-the-loop (sil)` mode; Simulink generates the code, builds it
+     with MinGW-w64 GCC 14.2 on Windows and runs it in lock-step with the
+     simulation.
+  2. **gcc replay**: the ERT code is compiled with gcc 13.3 (Ubuntu 24.04 under
+     WSL2) together with a small C harness and replayed against the same inputs.
 - **Simulink Coverage** (decision / condition / MC/DC), **Model Advisor**
   high-integrity checks (Simulink Check), and static metrics of the generated
   code.
@@ -77,34 +82,63 @@ OPERATIONAL -> FAULT on: |i_meas| > 8 A for 5 samples (bit0), vbus < 18 V for
 | Coverage | `scripts/run_coverage.m` | `results/coverage.json` |
 | Code generation (ERT) | `scripts/run_codegen.m` | `build/codegen/MotorCtrl_ert_rtw/`, `results/codegen.json` |
 | Model Advisor | `scripts/run_model_advisor.m` | `results/model_advisor.json` |
-| SIL build + run + back-to-back + code metrics | `sil/run_sil.sh` | `results/b2b_results.json`, `results/code_metrics.json`, `results/sil_toolchain.json` |
+| Simulink SIL-mode back-to-back (MinGW-w64, Windows) | `scripts/run_sil_mode_b2b.m` | `build/codegen_sil/`, `results/sil_mode_b2b.json` |
+| gcc replay build + run + back-to-back + code metrics (Linux/WSL2) | `sil/run_sil.sh` | `results/b2b_results.json`, `results/code_metrics.json`, `results/sil_toolchain.json` |
 | Report | `tools/make_report.py` | `results/summary.md`, `results/traceability.md`, this README |
 
 ### How SIL is done here
 
-Simulink's built-in SIL simulation mode needs a MATLAB-supported C compiler on
-the Windows host (MinGW-w64 or MSVC); none was installed on the development PC
-(`matlab_c_compilers_installed: 0` in `results/environment_matlab.json`). So the
-equivalent check is done explicitly:
+Both checks use the same stimuli: during closed-loop MIL the controller inputs
+are logged at the 1 kHz controller rate, and the standalone `MotorCtrl` model is
+re-simulated open loop with them (`scripts/run_b2b_mil.m`; this also checks
+that the referenced-model outputs in the closed loop are identical to the
+standalone model). The outputs `v_cmd`, `vel_est`, `mode` and `fault_code` are
+compared on every sample: floats within 1e-4 absolute, integers exactly.
 
-1. During closed-loop MIL, the controller inputs are logged at the 1 kHz
-   controller rate.
-2. The standalone `MotorCtrl` model is re-simulated open loop with those inputs
-   (this also checks that the referenced-model outputs in the closed loop are
-   identical to the standalone model).
-3. Embedded Coder generates `MotorCtrl.c/.h` for an x86-64 Linux host
-   (`ProdHWDeviceType`), and `sil/sil_harness.c` calls `MotorCtrl_initialize()`
-   and `MotorCtrl_step()` once per row of the same input vectors, through the
-   generated root I/O structures.
-4. `tools/b2b_compare.py` compares SIL against MIL sample by sample.
+**1. Simulink SIL simulation mode** (`scripts/run_sil_mode_b2b.m`, Windows host).
+For each scenario `MotorCtrl` is simulated twice with the same input Dataset,
+once in `normal` mode (MIL) and once with `SimulationMode` =
+`software-in-the-loop (sil)`. In SIL mode Simulink generates ERT code for the
+model, compiles it together with the SIL communication layer into a host
+executable using the compiler selected in MATLAB, and exchanges inputs and
+outputs with that executable every step. Compiler setup: MinGW-w64 GCC 14.2,
+selected with `mex -setup C` after pointing the `MW_MINGW64_LOC` environment
+variable at the MinGW-w64 installation folder (set it before starting MATLAB,
+or with `setenv` in the session). The script records the compiler reported by
+`mex.getCompilerConfigurations('C','Selected')`, the toolchain and the compiler
+flags in `results/sil_mode_b2b.json`. A second pass with code execution
+profiling records execution times of `MotorCtrl_step` inside the SIL executable;
+those are host-PC times (Windows, non-real-time, 100 ns timer resolution), not
+processor timing.
 
-Code is compiled with `-ffp-contract=off` so the compiler does not fuse
-multiply-adds, which would change single-precision rounding versus the model.
+**2. gcc replay** (`sil/run_sil.sh`, Linux/WSL2). Embedded Coder generates
+`MotorCtrl.c/.h` for an x86-64 Linux host (`scripts/run_codegen.m`), and
+`sil/sil_harness.c` calls `MotorCtrl_initialize()` and `MotorCtrl_step()` once
+per row of the same input vectors, through the generated root I/O structures;
+`tools/b2b_compare.py` compares the outputs with MIL. Code is compiled with
+`-ffp-contract=off` so gcc does not fuse multiply-adds, which would change
+single-precision rounding versus the model. The code metrics (SLOC,
+complexity, object sizes, stack) come from this build.
+
+**Configuration trade-off.** The committed model configuration targets
+x86-64 Linux (`ProdHWDeviceType`), which is what the gcc replay runs on. SIL
+mode needs the generated code to match the Windows host, so
+`run_sil_mode_b2b.m` sets `ProdHWDeviceType` to x86-64 Windows on the loaded
+model only (the `.slx` is not saved) and builds into separate folders
+(`build/codegen_sil`, `build/cache_sil`) so the ERT code used by the gcc replay is
+not overwritten. The two hardware settings differ only in the width of `long`
+(64 vs 32 bit); the script compares the two code sets and records that
+`MotorCtrl.c` and the model headers are identical apart from the
+time-stamp/hardware comment lines, and only `rtwtypes.h` differs (no 64-bit
+integer typedefs on Windows; MotorCtrl does not use them). SIL mode compiles
+with MATLAB's MinGW toolchain defaults ("Faster Builds", `-O0 -msse2`), the
+replay with `-O2 -ffp-contract=off`; neither emits fused multiply-adds, which is
+why both match the model bit for bit.
 
 ## Results
 
 <!-- RESULTS:BEGIN (generated by tools/make_report.py, do not edit) -->
-**MIL:** 13/13 tests passed (8 closed-loop scenarios plus an open-loop controller test of the voltage limits). **Requirements:** 15/15 verified. **MIL vs SIL:** 10708 samples, max |error| v_cmd = 0 V, vel_est = 0 rad/s, mode/fault_code mismatches = 0/0.
+**MIL:** 13/13 tests passed (8 closed-loop scenarios plus an open-loop controller test of the voltage limits). **Requirements:** 15/15 verified. **MIL vs Simulink SIL mode** (MinGW64 Compiler (C) 14.2.0, Windows host): 10708 samples, max |error| v_cmd = 0 V, vel_est = 0 rad/s, mode/fault_code mismatches = 0/0. **MIL vs gcc replay** (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux/WSL2): 10708 samples, max |error| v_cmd = 0 V, vel_est = 0 rad/s, mode/fault_code mismatches = 0/0.
 
 ### MIL tests (Simulink Test `sltest.TestCase`)
 
@@ -124,7 +158,29 @@ multiply-adds, which would change single-precision rounding versus the model.
 | positionStepResponse | REQ-001, REQ-002 | overshoot_pct = 0 % (<= 10); settling_time_2pct_s = 0.2853 s (<= 0.5); abs_error_1s_after_step_rad = 3.19e-05 rad (<= 0.005) | PASS |
 | initDwellAndOutputsZero | REQ-006 | init_dwell_ms = 50 ms (== 50); mode_init_before_50ms = 1 bool (== 1); max_abs_v_cmd_when_not_enabled = 0 V (<= 0) | PASS |
 
-### Back-to-back MIL vs SIL (generated C on the host PC)
+### Back-to-back 1: MIL vs Simulink SIL simulation mode (Windows host PC)
+
+Compiler (`mex.getCompilerConfigurations('C','Selected')`): MinGW64 Compiler (C) 14.2.0. Toolchain: MinGW64 | gmake (64-bit Windows), build configuration "Faster Builds" (`-fwrapv -m64 -Wno-error=incompatible-pointer-types -Wno-error=stringop-overflow -O0 -msse2 -fno-predictive-commoning`), `ProdHWDeviceType` = Intel->x86-64 (Windows64).
+
+Generated code vs the Linux x86-64 ERT build used by the gcc replay: identical apart from header comments: MotorCtrl.c, MotorCtrl.h, MotorCtrl_private.h, MotorCtrl_types.h; different: rtwtypes.h (rtwtypes.h differs because the Windows64 hardware setting has a 32-bit long, so Embedded Coder omits the int64_T/uint64_T typedefs (not used by MotorCtrl).)
+
+Tolerance: |v_cmd| <= 1.00e-04 V, |vel_est| <= 1.00e-04 rad/s, mode and fault_code exact.
+
+| Scenario | Samples | max abs err v_cmd [V] | max abs err vel_est [rad/s] | bit-exact v_cmd / vel_est samples | mode mismatches | fault_code mismatches | Result |
+|---|---|---|---|---|---|---|---|
+| step | 1501 | 0 | 0 | 1501 / 1501 | 0 | 0 | PASS |
+| disturbance | 1501 | 0 | 0 | 1501 / 1501 | 0 | 0 | PASS |
+| overcurrent | 1201 | 0 | 0 | 1201 / 1201 | 0 | 0 | PASS |
+| undervoltage | 1001 | 0 | 0 | 1001 / 1001 | 0 | 0 | PASS |
+| limp | 2001 | 0 | 0 | 2001 / 2001 | 0 | 0 | PASS |
+| overtemp | 801 | 0 | 0 | 801 / 801 | 0 | 0 | PASS |
+| overload | 1501 | 0 | 0 | 1501 / 1501 | 0 | 0 | PASS |
+| enable | 1201 | 0 | 0 | 1201 / 1201 | 0 | 0 | PASS |
+| **total** | 10708 | 0 | 0 | 10708 / 10708 | 0 | 0 | PASS |
+
+Code execution profiling (SIL, 10708 `MotorCtrl_step` calls): mean 63.89 ns, median 0 ns, 99th percentile 400 ns, max 15300 ns (timer resolution 100 ns). These are execution times on the Windows host PC (instrumented build, non-real-time OS), not target-processor timing.
+
+### Back-to-back 2: MIL vs generated C replayed with gcc (Linux x86-64, WSL2)
 
 Tolerance: |v_cmd| <= 1.00e-04 V, |vel_est| <= 1.00e-04 rad/s, mode and fault_code exact.
 
@@ -155,7 +211,7 @@ Tolerance: |v_cmd| <= 1.00e-04 V, |vel_est| <= 1.00e-04 rad/s, mode and fault_co
 | double / real_T tokens | 0 |
 | cppcheck findings (warning/style/performance/portability) | 0 |
 | MISRA-style: goto statements / recursive functions / max parameters | 0 / 0 / 0 |
-| SIL build compiler warnings (-Wall -Wextra) | 0 |
+| gcc replay build compiler warnings (-Wall -Wextra) | 0 |
 
 ### Coverage (Simulink Coverage, input vectors of the 8 closed-loop MIL scenarios)
 
@@ -186,7 +242,7 @@ Tolerance: |v_cmd| <= 1.00e-04 V, |vel_est| <= 1.00e-04 rad/s, mode and fault_co
 | REQ-012 | Tracking-error fault | MIL test | trackingErrorFault | PASS |
 | REQ-013 | Fault latch and reset | MIL test | faultLatchAndReset | PASS |
 | REQ-014 | Code generation | Code inspection (script) | tools/code_metrics.py + results/codegen.json | PASS |
-| REQ-015 | MIL/SIL equivalence | SIL back-to-back | sil/run_sil.sh + tools/b2b_compare.py | PASS |
+| REQ-015 | MIL/SIL equivalence | SIL back-to-back | scripts/run_sil_mode_b2b.m (Simulink SIL mode) + sil/run_sil.sh, tools/b2b_compare.py (gcc replay) | PASS |
 <!-- RESULTS:END -->
 
 ## Running it
@@ -195,10 +251,11 @@ MATLAB steps run locally only (they need licensed MathWorks products); CI runs
 `ruff`, `tools/make_report.py --check` and `pytest` on the committed results.
 
 ```bash
-# 1. MATLAB R2026b (Windows or Linux), from the repository root
+# 1. MATLAB R2026b (Windows or Linux), from the repository root; with
+#    MW_MINGW64_LOC set (Windows) so that Simulink SIL mode finds MinGW-w64
 matlab -batch "addpath('scripts'); run_all"
 
-# 2. Linux / WSL: compile generated code, run SIL, compare, metrics
+# 2. Linux / WSL: gcc replay of the generated code, compare, metrics
 python3 -m venv .venv && .venv/bin/pip install lizard==1.17.13 pytest
 PY=.venv/bin/python bash sil/run_sil.sh
 
@@ -210,8 +267,9 @@ pytest -q tests_py
 Required products: Simulink, Stateflow, Embedded Coder (with Simulink Coder),
 Simulink Test, Simulink Coverage, Simulink Check; Simulink Design Verifier is
 used by four of the Model Advisor checks (divide-by-zero, dead code, square
-root, reciprocal square root). gcc, cppcheck and lizard for the host-side SIL
-build and metrics.
+root, reciprocal square root). A MATLAB-supported C compiler for Simulink SIL
+mode (here MinGW-w64 GCC 14.2: set `MW_MINGW64_LOC` to its installation folder,
+then `mex -setup C`). gcc, cppcheck and lizard for the Linux replay and metrics.
 
 ## Environment
 
@@ -221,20 +279,26 @@ Recorded by `scripts/record_environment.m` and `sil/run_sil.sh`:
   Simulink Test, Simulink Check, Simulink Coverage, Simulink Design Verifier
   (installed and `license('test')` true; see `results/environment_matlab.json`).
   Polyspace is not installed, so no Polyspace analysis was run.
-- SIL host: x86-64 Linux (Ubuntu 24.04 under WSL2), gcc; see
+- Simulink SIL mode: Windows 11 x86-64 host, MinGW-w64 GCC 14.2 (as reported
+  by MATLAB in `results/sil_mode_b2b.json`).
+- gcc replay: x86-64 Linux (Ubuntu 24.04 under WSL2), gcc 13.3; see
   `results/sil_toolchain.json`.
 
 ## Scope and limitations
 
-- MIL and SIL run on the host PC. No processor-in-the-loop, no embedded target
-  and no motor hardware are involved; the object sizes reported are for the
-  x86-64 host build.
+- MIL and both SIL checks run on the host PC (Windows and Linux/WSL2, x86-64).
+  There is no processor-in-the-loop (PIL) run, no embedded target board and no
+  motor; the object sizes and SIL execution times reported are for the x86-64
+  host, not for a microcontroller.
+- SIL mode used x86-64 Windows as the production hardware setting and the gcc
+  replay x86-64 Linux; neither exercises a target compiler, a different word
+  size or a different floating-point unit, which is what PIL would add.
 - In the closed-loop scenarios the back-EMF current clamp keeps |v_cmd| well
   below the 22 V (RUN) / 12 V (LIMP) / 0.95 x vbus limits, so those limits only
   become the active constraint in `voltageLimitsOpenLoopOverhauling`, which
   drives the standalone controller open loop with an overhauling motion
   (position ramp at +60 rad/s).
-- The back-to-back check covers the input vectors of the 8 closed-loop
+- The back-to-back checks cover the input vectors of the 8 closed-loop
   scenarios only; it shows the generated code reproduces the model on those
   vectors, not on every reachable input.
 - The plant is a lumped-parameter model with representative numbers for a
@@ -256,7 +320,7 @@ model_build/     builders for MotorCtrl (incl. Stateflow chart) and MotorSys
 scenarios/       MIL stimulus definitions and the scenario runner
 tests/           Simulink Test MIL test class + metric recorder
 scripts/         pipeline steps (MATLAB)
-sil/             host SIL harness (C) and build/run script
+sil/             gcc replay harness (C) and build/run script (Linux/WSL2)
 tools/           back-to-back compare, code metrics, report generation (Python)
 requirements/    requirements table (CSV)
 results/         committed result files (JSON/Markdown)
