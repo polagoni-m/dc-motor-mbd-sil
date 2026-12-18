@@ -1,0 +1,441 @@
+{
+  "suite": "MotorCtrlMILTest",
+  "framework": "Simulink Test sltest.TestCase (MATLAB-based Simulink tests)",
+  "level": "MIL (closed loop: MotorSys plant + referenced MotorCtrl, normal mode)",
+  "scenarios": [
+    "step",
+    "disturbance",
+    "overcurrent",
+    "undervoltage",
+    "limp",
+    "overtemp",
+    "overload",
+    "enable"
+  ],
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "trackingErrorFault",
+      "requirements": [
+        "REQ-012"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "exceed_to_fault_ms",
+          "value": 500,
+          "op": "<=",
+          "limit": 502,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "exceed_to_fault_ms_min",
+          "value": 500,
+          "op": ">=",
+          "limit": 500,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "fault_code",
+          "value": 8,
+          "op": "==",
+          "limit": 8,
+          "unit": "bitmask",
+          "pass": true
+        },
+        {
+          "name": "max_abs_v_cmd_in_fault_V",
+          "value": 0,
+          "op": "<=",
+          "limit": 0,
+          "unit": "V",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "overtemperatureTrip",
+      "requirements": [
+        "REQ-011"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "detection_latency_ms",
+          "value": 0,
+          "op": "<=",
+          "limit": 2,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "fault_code",
+          "value": 4,
+          "op": "==",
+          "limit": 4,
+          "unit": "bitmask",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "limpModeLimitsAndRecovery",
+      "requirements": [
+        "REQ-004",
+        "REQ-010"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "limp_entry_latency_ms",
+          "value": 0,
+          "op": "<=",
+          "limit": 2,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "max_abs_v_cmd_in_limp_V",
+          "value": 5.9191699028015137,
+          "op": "<=",
+          "limit": 12,
+          "unit": "V",
+          "pass": true
+        },
+        {
+          "name": "max_abs_vel_est_in_limp_move_rad_s",
+          "value": 4.9769082069396973,
+          "op": "<=",
+          "limit": 5.5,
+          "unit": "rad/s",
+          "pass": true
+        },
+        {
+          "name": "limp_exit_latency_ms",
+          "value": 0,
+          "op": "<=",
+          "limit": 2,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "temp_at_limp_exit_degC",
+          "value": 70.594024658203125,
+          "op": "<=",
+          "limit": 75,
+          "unit": "degC",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "undervoltageTrip",
+      "requirements": [
+        "REQ-009"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "fault_samples_during_5ms_dip",
+          "value": 0,
+          "op": "==",
+          "limit": 0,
+          "unit": "samples",
+          "pass": true
+        },
+        {
+          "name": "detection_latency_ms",
+          "value": 10,
+          "op": "<=",
+          "limit": 15,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "fault_code",
+          "value": 2,
+          "op": "==",
+          "limit": 2,
+          "unit": "bitmask",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "faultLatchAndReset",
+      "requirements": [
+        "REQ-013"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "fault_held_through_reset_with_enable_high",
+          "value": 1,
+          "op": "==",
+          "limit": 1,
+          "unit": "bool",
+          "pass": true
+        },
+        {
+          "name": "reset_to_standby_latency_ms",
+          "value": 0,
+          "op": "<=",
+          "limit": 2,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "fault_code_after_reset",
+          "value": 0,
+          "op": "==",
+          "limit": 0,
+          "unit": "bitmask",
+          "pass": true
+        },
+        {
+          "name": "reenable_after_reset_latency_ms",
+          "value": 0,
+          "op": "<=",
+          "limit": 2,
+          "unit": "ms",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "overcurrentGlitchDoesNotTrip",
+      "requirements": [
+        "REQ-008"
+      ],
+      "passed": true,
+      "metrics": {
+        "name": "fault_samples_during_3ms_glitch",
+        "value": 0,
+        "op": "==",
+        "limit": 0,
+        "unit": "samples",
+        "pass": true
+      }
+    },
+    {
+      "name": "overcurrentTrips",
+      "requirements": [
+        "REQ-008"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "detection_latency_ms",
+          "value": 5,
+          "op": "<=",
+          "limit": 10,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "fault_code",
+          "value": 1,
+          "op": "==",
+          "limit": 1,
+          "unit": "bitmask",
+          "pass": true
+        },
+        {
+          "name": "max_abs_v_cmd_in_fault_V",
+          "value": 0,
+          "op": "<=",
+          "limit": 0,
+          "unit": "V",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "enableDisableTiming",
+      "requirements": [
+        "REQ-007"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "enable_refused_while_vbus_low",
+          "value": 1,
+          "op": "==",
+          "limit": 1,
+          "unit": "bool",
+          "pass": true
+        },
+        {
+          "name": "enable_to_run_latency_ms",
+          "value": 0,
+          "op": "<=",
+          "limit": 2,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "disable_to_standby_latency_ms",
+          "value": 0,
+          "op": "<=",
+          "limit": 2,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "max_abs_v_cmd_after_disable_V",
+          "value": 0,
+          "op": "<=",
+          "limit": 0,
+          "unit": "V",
+          "pass": true
+        },
+        {
+          "name": "reenable_to_run_latency_ms",
+          "value": 0,
+          "op": "<=",
+          "limit": 2,
+          "unit": "ms",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "loadDisturbanceRejection",
+      "requirements": [
+        "REQ-003"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "peak_deviation_rad",
+          "value": 0.0098008018999042983,
+          "op": "<=",
+          "limit": 0.05,
+          "unit": "rad",
+          "pass": true
+        },
+        {
+          "name": "recovery_to_0p002rad_s",
+          "value": 0.19700000000000006,
+          "op": "<=",
+          "limit": 0.3,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "final_abs_error_rad",
+          "value": 3.69223175975335E-5,
+          "op": "<=",
+          "limit": 0.005,
+          "unit": "rad",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "currentAndVoltageLimitsDuringStep",
+      "requirements": [
+        "REQ-004",
+        "REQ-005"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "max_abs_motor_current_A",
+          "value": 4.6980993659304664,
+          "op": "<=",
+          "limit": 6,
+          "unit": "A",
+          "pass": true
+        },
+        {
+          "name": "max_abs_v_cmd_V",
+          "value": 8.8413496017456055,
+          "op": "<=",
+          "limit": 22,
+          "unit": "V",
+          "pass": true
+        },
+        {
+          "name": "max_v_cmd_over_vbus",
+          "value": 0.36838957667350769,
+          "op": "<=",
+          "limit": 0.950001,
+          "unit": "-",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "positionStepResponse",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "overshoot_pct",
+          "value": 0,
+          "op": "<=",
+          "limit": 10,
+          "unit": "%",
+          "pass": true
+        },
+        {
+          "name": "settling_time_2pct_s",
+          "value": 0.2853,
+          "op": "<=",
+          "limit": 0.5,
+          "unit": "s",
+          "pass": true
+        },
+        {
+          "name": "abs_error_1s_after_step_rad",
+          "value": 3.1861729053117571E-5,
+          "op": "<=",
+          "limit": 0.005,
+          "unit": "rad",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "initDwellAndOutputsZero",
+      "requirements": [
+        "REQ-006"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "init_dwell_ms",
+          "value": 50,
+          "op": "==",
+          "limit": 50,
+          "unit": "ms",
+          "pass": true
+        },
+        {
+          "name": "mode_init_before_50ms",
+          "value": 1,
+          "op": "==",
+          "limit": 1,
+          "unit": "bool",
+          "pass": true
+        },
+        {
+          "name": "max_abs_v_cmd_when_not_enabled",
+          "value": 0,
+          "op": "<=",
+          "limit": 0,
+          "unit": "V",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

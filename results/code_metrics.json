@@ -1,0 +1,74 @@
+{
+  "scope": "Embedded Coder output for MotorCtrl (MotorCtrl.c + MotorCtrl*.h); shared rtwtypes.h excluded",
+  "files": {
+    "MotorCtrl.c": {
+      "lines": 609,
+      "sloc": 233
+    },
+    "MotorCtrl.h": {
+      "lines": 119,
+      "sloc": 44
+    },
+    "MotorCtrl_private.h": {
+      "lines": 32,
+      "sloc": 7
+    },
+    "MotorCtrl_types.h": {
+      "lines": 28,
+      "sloc": 3
+    }
+  },
+  "total_sloc": 287,
+  "functions": [
+    {
+      "file": "MotorCtrl.c",
+      "name": "MotorCtrl_step",
+      "nloc": 201,
+      "ccn": 45,
+      "params": 0
+    },
+    {
+      "file": "MotorCtrl.c",
+      "name": "MotorCtrl_initialize",
+      "nloc": 17,
+      "ccn": 1,
+      "params": 0
+    }
+  ],
+  "function_count": 2,
+  "max_ccn": 45,
+  "max_nloc": 201,
+  "misra_style": {
+    "goto_statements": 0,
+    "recursive_functions": [],
+    "max_params": 0,
+    "functions_over_ccn_20": [
+      "MotorCtrl_step"
+    ]
+  },
+  "object_size_bytes_x86_64_host": {
+    "gcc -O2": {
+      "text": 2061,
+      "data": 0,
+      "bss": 68
+    },
+    "gcc -Os": {
+      "text": 1484,
+      "data": 0,
+      "bss": 68
+    }
+  },
+  "stack_usage_bytes_gcc_O2": {
+    "MotorCtrl_step": 112,
+    "MotorCtrl_initialize": 8
+  },
+  "dynamic_memory_calls": 0,
+  "double_precision_tokens": 0,
+  "cppcheck_general_findings": {},
+  "tools": {
+    "lizard": "1.17.13",
+    "cppcheck": "Cppcheck 2.13.0",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "note": "Object sizes are for the x86-64 host build used for SIL, not for an embedded target. 'MISRA-style' metrics are complexity/structure indicators only; no MISRA C compliance analysis was performed."
+}

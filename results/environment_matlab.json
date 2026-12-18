@@ -1,0 +1,65 @@
+{
+  "matlab_release": "2026b",
+  "matlab_version": "26.2.0.3476561 (R2026b) Update 3",
+  "installed_products": [
+    {
+      "product": "MATLAB",
+      "version": "26.2"
+    },
+    {
+      "product": "Simulink",
+      "version": "26.2"
+    },
+    {
+      "product": "Stateflow",
+      "version": "26.2"
+    },
+    {
+      "product": "Embedded Coder",
+      "version": "26.2"
+    },
+    {
+      "product": "MATLAB Coder",
+      "version": "26.2"
+    },
+    {
+      "product": "Simulink Coder",
+      "version": "26.2"
+    },
+    {
+      "product": "Simulink Test",
+      "version": "26.2"
+    },
+    {
+      "product": "Simulink Check",
+      "version": "26.2"
+    },
+    {
+      "product": "Simulink Coverage",
+      "version": "26.2"
+    },
+    {
+      "product": "Simulink Design Verifier",
+      "version": "26.2"
+    }
+  ],
+  "license_test": {
+    "Simulink": true,
+    "Stateflow": true,
+    "RTW_Embedded_Coder": true,
+    "MATLAB_Coder": true,
+    "Real_Time_Workshop": true,
+    "Simulink_Test": true,
+    "SL_Verification_Validation": true,
+    "Simulink_Coverage": true,
+    "Simulink_Design_Verifier": true,
+    "PolySpace_Bug_Finder": false,
+    "PolySpace_Server_C_CPP": false
+  },
+  "not_installed": [
+    "Polyspace Bug Finder",
+    "Polyspace Code Prover"
+  ],
+  "matlab_c_compilers_installed": 0,
+  "note": "No MATLAB-supported C compiler was installed on the Windows host, so Simulink SIL simulation mode could not be used; generated code is compiled with gcc and replayed by a C harness instead (see sil/)."
+}

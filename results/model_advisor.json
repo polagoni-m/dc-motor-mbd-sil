@@ -1,0 +1,502 @@
+{
+  "tool": "Model Advisor (Simulink Check)",
+  "model": "MotorCtrl",
+  "check_set": "mathworks.hism.* (high-integrity modeling) + mathworks.codegen.CodeGenSanity",
+  "num_checks": 98,
+  "num_pass": 92,
+  "num_warn": 4,
+  "num_fail": 0,
+  "num_not_run": 0,
+  "checks": [
+    {
+      "id": "mathworks.codegen.CodeGenSanity",
+      "name": "Check model configuration settings against code generation objectives",
+      "status": "Warning"
+    },
+    {
+      "id": "mathworks.hism.himl_0001",
+      "name": "Check usage of standardized MATLAB function headers",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.himl_0002",
+      "name": "Check for MATLAB Function interfaces with inherited properties",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.himl_0003",
+      "name": "Check MATLAB Function metrics",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.himl_0004",
+      "name": "Check MATLAB Code Analyzer messages",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.himl_0006",
+      "name": "Check if/elseif/else patterns in MATLAB Function blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.himl_0007",
+      "name": "Check switch statements in MATLAB Function blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.himl_0012",
+      "name": "Check MATLAB functions not supported for code generation",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0001",
+      "name": "Check state machine type of Stateflow charts",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0009",
+      "name": "Check for Strong Data Typing with Simulink I/O",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0011",
+      "name": "Check Stateflow debugging options",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0013",
+      "name": "Check Stateflow charts for transition paths that cross parallel state boundaries",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0014",
+      "name": "Check for inappropriate use of transition paths",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0016",
+      "name": "Check naming of ports in Stateflow charts",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0017",
+      "name": "Check scoping of Stateflow data objects",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0002",
+      "name": "Check usage of remainder and reciprocal operations",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0004",
+      "name": "Check usage of log and log10 operations",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0006",
+      "name": "Check usage of While Iterator blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0007",
+      "name": "Check usage of For and While Iterator subsystems",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0020",
+      "name": "Check for blocks not recommended for C/C++ production code deployment",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0021",
+      "name": "Check for inconsistent vector indexing methods",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0023",
+      "name": "Check usage of variant blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0024",
+      "name": "Check for root Input ports with missing properties",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0025",
+      "name": "Check for root Input ports with missing range definitions",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0026",
+      "name": "Check for root Output ports with missing range definitions",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0031",
+      "name": "Check model file name",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0033",
+      "name": "Check usage of lookup table blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0040",
+      "name": "Check safety-related solver settings for simulation time",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0061",
+      "name": "Check Stateflow charts for uniquely defined data objects",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0062",
+      "name": "Check global variables in graphical functions",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0066",
+      "name": "Check usage of Gain blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0071",
+      "name": "Check safety-related settings for hardware implementation",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0072",
+      "name": "Check for parameter tunability ignored for referenced models",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0075",
+      "name": "Check for disabled and parameterized library links",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0077",
+      "name": "Check for root Outports with missing properties",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0042",
+      "name": "Check safety-related solver settings for tasking and sample-time",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0078",
+      "name": "Check usage of identical modeling patterns",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0013",
+      "name": "Check safety-related diagnostic settings for data store memory",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0036",
+      "name": "Check safety-related diagnostic settings for saving",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0037",
+      "name": "Check safety-related model referencing settings",
+      "status": "Warning"
+    },
+    {
+      "id": "mathworks.hism.hisl_0041",
+      "name": "Check safety-related solver settings for solver options",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0043",
+      "name": "Check safety-related diagnostic settings for solvers",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0044",
+      "name": "Check safety-related diagnostic settings for sample time",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0045",
+      "name": "Check safety-related optimization settings for logic signals",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0048",
+      "name": "Check safety-related optimization settings for application lifespan",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0052",
+      "name": "Check safety-related optimization settings for data initialization",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0053",
+      "name": "Check safety-related optimization settings for data type conversions",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0054",
+      "name": "Check safety-related optimization settings for integer division arithmetic exceptions",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0056",
+      "name": "Check safety-related optimization settings for specified minimum and maximum values",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0038",
+      "name": "Check safety-related code generation settings for comments",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0039",
+      "name": "Check safety-related code generation interface settings",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0047",
+      "name": "Check safety-related code generation settings for code style",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0049",
+      "name": "Check safety-related code generation identifier settings",
+      "status": "Warning"
+    },
+    {
+      "id": "mathworks.hism.hisl_0301",
+      "name": "Check safety-related diagnostic settings for compatibility",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0302",
+      "name": "Check safety-related diagnostic settings for parameters",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0303",
+      "name": "Check safety-related diagnostic settings for Merge blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0304",
+      "name": "Check safety-related diagnostic settings for model initialization",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0305",
+      "name": "Check safety-related diagnostic settings for data used for debugging",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0306",
+      "name": "Check safety-related diagnostic settings for signal connectivity",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0307",
+      "name": "Check safety-related diagnostic settings for bus connectivity",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0308",
+      "name": "Check safety-related diagnostic settings that apply to function-call connectivity",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0309",
+      "name": "Check safety-related diagnostic settings for type conversions",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0310",
+      "name": "Check safety-related diagnostic settings for model referencing",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0311",
+      "name": "Check safety-related diagnostic settings for Stateflow",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0314",
+      "name": "Check safety-related diagnostic settings for signal data",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0074",
+      "name": "Check safety-related diagnostic settings for variants",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.himl_0008",
+      "name": "Check usage of relational operators in MATLAB Function blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.himl_0009",
+      "name": "Check usage of equality operators in MATLAB Function blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.himl_0010",
+      "name": "Check usage of logical operators and functions in MATLAB Function blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.himl_0011",
+      "name": "Check type and size of condition expressions",
+      "status": "Information"
+    },
+    {
+      "id": "mathworks.hism.himl_0013",
+      "name": "Metrics for generated code complexity",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0003",
+      "name": "Check usage of bitwise operations in Stateflow charts",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0015",
+      "name": "Check Stateflow charts for strong data typing",
+      "status": "Information"
+    },
+    {
+      "id": "mathworks.hism.hisf_0064",
+      "name": "Check usage of shift operations for Stateflow data",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0065",
+      "name": "Check assignment operations in Stateflow charts",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0211",
+      "name": "Check Stateflow charts for unary operators",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0001",
+      "name": "Check usage of Abs blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0008",
+      "name": "Check usage of For Iterator blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0010",
+      "name": "Check usage of If blocks and If Action Subsystem blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0011",
+      "name": "Check usage of Switch Case blocks and Switch Case Action Subsystem blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0016",
+      "name": "Check relational comparisons on floating-point signals",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0017",
+      "name": "Check usage of Relational Operator blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0018",
+      "name": "Check usage of Logical Operator blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0019",
+      "name": "Check usage of bitwise operations",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0015",
+      "name": "Check usage of Merge blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0022",
+      "name": "Check data types for blocks with index signals",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0029",
+      "name": "Check usage of Assignment blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0032",
+      "name": "Check model element names",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0034",
+      "name": "Check usage of Signal Routing blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0063",
+      "name": "Check for length of user-defined object names",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0102",
+      "name": "Check data type of loop control variables",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0073",
+      "name": "Check usage of bit-shift operations",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0079",
+      "name": "Check for invalid root input and output port connections",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisf_0004",
+      "name": "Check usage of recursions",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0003",
+      "name": "Check usage of square root operations",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0028",
+      "name": "Check usage of Reciprocal Sqrt blocks",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0067",
+      "name": "Check for divide-by-zero calculations",
+      "status": "Passed"
+    },
+    {
+      "id": "mathworks.hism.hisl_0101",
+      "name": "Check for unreachable and dead code",
+      "status": "Warning"
+    }
+  ]
+}

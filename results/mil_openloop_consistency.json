@@ -1,0 +1,44 @@
+{
+  "scenarios": [
+    {
+      "scenario": "step",
+      "samples": 1501,
+      "max_abs_diff_closed_vs_open_loop": 0
+    },
+    {
+      "scenario": "disturbance",
+      "samples": 1501,
+      "max_abs_diff_closed_vs_open_loop": 0
+    },
+    {
+      "scenario": "overcurrent",
+      "samples": 1201,
+      "max_abs_diff_closed_vs_open_loop": 0
+    },
+    {
+      "scenario": "undervoltage",
+      "samples": 1001,
+      "max_abs_diff_closed_vs_open_loop": 0
+    },
+    {
+      "scenario": "limp",
+      "samples": 2001,
+      "max_abs_diff_closed_vs_open_loop": 0
+    },
+    {
+      "scenario": "overtemp",
+      "samples": 801,
+      "max_abs_diff_closed_vs_open_loop": 0
+    },
+    {
+      "scenario": "overload",
+      "samples": 1501,
+      "max_abs_diff_closed_vs_open_loop": 0
+    },
+    {
+      "scenario": "enable",
+      "samples": 1201,
+      "max_abs_diff_closed_vs_open_loop": 0
+    }
+  ]
+}

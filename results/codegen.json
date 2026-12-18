@@ -1,0 +1,32 @@
+{
+  "model": "MotorCtrl",
+  "tool": "Embedded Coder",
+  "config": {
+    "SystemTargetFile": "ert.tlc",
+    "TargetLang": "C",
+    "Solver": "FixedStepDiscrete",
+    "FixedStep": "Ts",
+    "EnableMultiTasking": "off",
+    "ProdHWDeviceType": "Intel->x86-64 (Linux 64)",
+    "CodeInterfacePackaging": "Nonreusable function",
+    "DefaultParameterBehavior": "Inlined",
+    "SupportNonFinite": "off",
+    "SupportContinuousTime": "off",
+    "MatFileLogging": "off",
+    "GenCodeOnly": "on"
+  },
+  "compiled_step_size_s": 0.001,
+  "entry_points": [
+    "MotorCtrl_initialize",
+    "MotorCtrl_step"
+  ],
+  "files": [
+    "MotorCtrl.c",
+    "MotorCtrl.h",
+    "MotorCtrl_private.h",
+    "MotorCtrl_types.h",
+    "complex_types.h",
+    "rtmodel.h",
+    "rtwtypes.h"
+  ]
+}

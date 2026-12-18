@@ -1,0 +1,7 @@
+{
+  "host": "x86-64 Linux (Ubuntu 24.04 under WSL2 on the Windows PC)",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "cflags": "-std=c99 -O2 -ffp-contract=off -Wall -Wextra",
+  "compiler_warnings": 0,
+  "harness": "sil/sil_harness.c drives MotorCtrl_initialize/MotorCtrl_step"
+}
