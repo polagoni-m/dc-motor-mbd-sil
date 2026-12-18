@@ -128,14 +128,15 @@ def summary(d):
 def render_block(d):
     s = summary(d)
     L = []
-    L.append(f"**MIL:** {s['mil_tests_passed']}/{s['mil_tests_total']} closed-loop tests passed over "
-             f"{s['mil_scenarios']} scenarios. **Requirements:** {s['requirements_passed']}/"
+    L.append(f"**MIL:** {s['mil_tests_passed']}/{s['mil_tests_total']} tests passed ("
+             f"{s['mil_scenarios']} closed-loop scenarios plus an open-loop controller test of the "
+             f"voltage limits). **Requirements:** {s['requirements_passed']}/"
              f"{s['requirements_total']} verified. **MIL vs SIL:** {s['b2b_samples']} samples, "
              f"max |error| v_cmd = {fmt(s['b2b_max_abs_err_v_cmd'])} V, vel_est = "
              f"{fmt(s['b2b_max_abs_err_vel_est'])} rad/s, mode/fault_code mismatches = "
              f"{s['b2b_mode_mismatches']}/{s['b2b_fault_code_mismatches']}.")
     L.append("")
-    L.append("### MIL tests (closed loop, Simulink Test `sltest.TestCase`)")
+    L.append("### MIL tests (Simulink Test `sltest.TestCase`)")
     L.append("")
     L.append("| Test | Requirements | Measured (limit) | Result |")
     L.append("|---|---|---|---|")
@@ -183,7 +184,7 @@ def render_block(d):
              f"{ms['goto_statements']} / {len(ms['recursive_functions'])} / {ms['max_params']} |")
     L.append(f"| SIL build compiler warnings (-Wall -Wextra) | {d['sil']['compiler_warnings']} |")
     L.append("")
-    L.append("### Coverage (Simulink Coverage, all MIL input vectors)")
+    L.append("### Coverage (Simulink Coverage, input vectors of the 8 closed-loop MIL scenarios)")
     L.append("")
     L.append("| Scope | Decision | Condition | MC/DC |")
     L.append("|---|---|---|---|")
@@ -195,8 +196,10 @@ def render_block(d):
     ma = d["ma"]
     L.append("### Model Advisor (Simulink Check)")
     L.append("")
+    n_info = sum(1 for c in as_list(ma["checks"]) if c["status"] == "Information")
     L.append(f"{ma['num_checks']} checks ({ma['check_set']}): {ma['num_pass']} passed, "
-             f"{ma['num_warn']} warnings, {ma['num_fail']} failed, {ma['num_not_run']} not run. "
+             f"{ma['num_warn']} warnings, {n_info} informational, {ma['num_fail']} failed, "
+             f"{ma['num_not_run']} not run. "
              "Per-check status is in `results/model_advisor.json`.")
     L.append("")
     L.append("### Requirements traceability")

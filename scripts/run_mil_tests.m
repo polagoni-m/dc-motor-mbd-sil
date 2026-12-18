@@ -29,7 +29,8 @@ end
 results = struct();
 results.suite = 'MotorCtrlMILTest';
 results.framework = 'Simulink Test sltest.TestCase (MATLAB-based Simulink tests)';
-results.level = 'MIL (closed loop: MotorSys plant + referenced MotorCtrl, normal mode)';
+results.level = ['MIL: closed loop (MotorSys plant + referenced MotorCtrl, normal mode) for all ', ...
+    'scenarios; voltageLimitsOpenLoopOverhauling drives the standalone MotorCtrl open loop'];
 results.scenarios = fieldnames(scenario_catalog())';
 results.total = numel(res);
 results.passed = sum([res.Passed]);

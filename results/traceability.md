@@ -5,7 +5,7 @@
 | REQ-001 | Position step response | MIL test | positionStepResponse | PASS |
 | REQ-002 | Steady-state accuracy | MIL test | positionStepResponse | PASS |
 | REQ-003 | Load disturbance rejection | MIL test | loadDisturbanceRejection | PASS |
-| REQ-004 | Voltage limits | MIL test | limpModeLimitsAndRecovery, currentAndVoltageLimitsDuringStep | PASS |
+| REQ-004 | Voltage limits | MIL test | voltageLimitsOpenLoopOverhauling, limpModeLimitsAndRecovery, currentAndVoltageLimitsDuringStep | PASS |
 | REQ-005 | Current limiting | MIL test | currentAndVoltageLimitsDuringStep | PASS |
 | REQ-006 | Initialisation | MIL test | initDwellAndOutputsZero | PASS |
 | REQ-007 | Enable / disable | MIL test | enableDisableTiming | PASS |

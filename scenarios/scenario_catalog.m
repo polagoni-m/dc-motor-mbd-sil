@@ -33,10 +33,11 @@ s = base; s.stop = 1.0;
 s.vbus = [0 24; 0.300 15; 0.305 24; 0.500 15];
 cat.undervoltage = s;
 
-% temperature rises into LIMP during a move, motion in LIMP, cools back to RUN
+% temperature rises into LIMP during a move, motion in LIMP, cools into the
+% 75-80 degC hysteresis band (must stay in LIMP), then below 75 degC (back to RUN)
 s = base; s.stop = 2.0;
 s.pos_cmd = [0 0; 0.2 1; 0.8 0];
-s.temp_bias = [0 0; 0.6 60; 1.5 45];
+s.temp_bias = [0 0; 0.6 60; 1.5 52; 1.7 45];
 cat.limp = s;
 
 % over-temperature trip

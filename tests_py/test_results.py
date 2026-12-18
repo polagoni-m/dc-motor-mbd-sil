@@ -129,6 +129,9 @@ def test_model_advisor_counts(data):
     assert ma["num_checks"] == len(checks)
     assert ma["num_pass"] + ma["num_warn"] + ma["num_fail"] + ma["num_not_run"] <= ma["num_checks"]
     assert ma["num_pass"] == sum(1 for c in checks if c["status"] == "Passed")
+    assert ma["num_warn"] == sum(1 for c in checks if c["status"] == "Warning")
+    n_info = sum(1 for c in checks if c["status"] == "Information")
+    assert ma["num_pass"] + ma["num_warn"] + ma["num_fail"] + ma["num_not_run"] + n_info == ma["num_checks"]
 
 
 def test_environment_products_licensed(data):

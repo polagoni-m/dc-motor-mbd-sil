@@ -1,7 +1,7 @@
 {
   "suite": "MotorCtrlMILTest",
   "framework": "Simulink Test sltest.TestCase (MATLAB-based Simulink tests)",
-  "level": "MIL (closed loop: MotorSys plant + referenced MotorCtrl, normal mode)",
+  "level": "MIL: closed loop (MotorSys plant + referenced MotorCtrl, normal mode) for all scenarios; voltageLimitsOpenLoopOverhauling drives the standalone MotorCtrl open loop",
   "scenarios": [
     "step",
     "disturbance",
@@ -12,10 +12,91 @@
     "overload",
     "enable"
   ],
-  "total": 12,
-  "passed": 12,
+  "total": 13,
+  "passed": 13,
   "failed": 0,
   "tests": [
+    {
+      "name": "voltageLimitsOpenLoopOverhauling",
+      "requirements": [
+        "REQ-004"
+      ],
+      "passed": true,
+      "metrics": [
+        {
+          "name": "max_abs_v_cmd_run_V",
+          "value": 22,
+          "op": "<=",
+          "limit": 22,
+          "unit": "V",
+          "pass": true
+        },
+        {
+          "name": "min_v_cmd_run_after_0p2s_V",
+          "value": 22,
+          "op": ">=",
+          "limit": 22,
+          "unit": "V",
+          "pass": true
+        },
+        {
+          "name": "mode_run",
+          "value": 2,
+          "op": "==",
+          "limit": 2,
+          "unit": "enum",
+          "pass": true
+        },
+        {
+          "name": "max_abs_v_cmd_limp_V",
+          "value": 12,
+          "op": "<=",
+          "limit": 12,
+          "unit": "V",
+          "pass": true
+        },
+        {
+          "name": "min_v_cmd_limp_after_0p2s_V",
+          "value": 12,
+          "op": ">=",
+          "limit": 12,
+          "unit": "V",
+          "pass": true
+        },
+        {
+          "name": "mode_limp",
+          "value": 3,
+          "op": "==",
+          "limit": 3,
+          "unit": "enum",
+          "pass": true
+        },
+        {
+          "name": "max_abs_v_cmd_vbus20_V",
+          "value": 19,
+          "op": "<=",
+          "limit": 19,
+          "unit": "V",
+          "pass": true
+        },
+        {
+          "name": "min_v_cmd_vbus20_after_0p2s_V",
+          "value": 19,
+          "op": ">=",
+          "limit": 19,
+          "unit": "V",
+          "pass": true
+        },
+        {
+          "name": "mode_vbus20",
+          "value": 2,
+          "op": "==",
+          "limit": 2,
+          "unit": "enum",
+          "pass": true
+        }
+      ]
+    },
     {
       "name": "trackingErrorFault",
       "requirements": [
@@ -115,6 +196,30 @@
           "pass": true
         },
         {
+          "name": "limp_held_while_temp_75_to_80degC",
+          "value": 1,
+          "op": "==",
+          "limit": 1,
+          "unit": "bool",
+          "pass": true
+        },
+        {
+          "name": "min_temp_in_hysteresis_window_degC",
+          "value": 77.5652084350586,
+          "op": ">=",
+          "limit": 75,
+          "unit": "degC",
+          "pass": true
+        },
+        {
+          "name": "max_temp_in_hysteresis_window_degC",
+          "value": 77.594024658203125,
+          "op": "<=",
+          "limit": 80,
+          "unit": "degC",
+          "pass": true
+        },
+        {
           "name": "limp_exit_latency_ms",
           "value": 0,
           "op": "<=",
@@ -124,7 +229,7 @@
         },
         {
           "name": "temp_at_limp_exit_degC",
-          "value": 70.594024658203125,
+          "value": 70.5650634765625,
           "op": "<=",
           "limit": 75,
           "unit": "degC",
@@ -366,6 +471,22 @@
           "op": "<=",
           "limit": 0.950001,
           "unit": "-",
+          "pass": true
+        },
+        {
+          "name": "max_abs_current_overload_clamped_A",
+          "value": 5.918911560671547,
+          "op": "<=",
+          "limit": 6,
+          "unit": "A",
+          "pass": true
+        },
+        {
+          "name": "min_abs_current_overload_clamped_A",
+          "value": 5.2021947467410419,
+          "op": ">=",
+          "limit": 4.75,
+          "unit": "A",
           "pass": true
         }
       ]

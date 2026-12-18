@@ -1,6 +1,7 @@
 classdef MotorCtrlMILTest < sltest.TestCase
-    %MOTORCTRLMILTEST Closed-loop MIL tests of MotorCtrl (control law + Stateflow
-    %   supervisor) against requirements/requirements.csv. Each test is tagged
+    %MOTORCTRLMILTEST MIL tests of MotorCtrl (control law + Stateflow supervisor):
+    %   closed loop in MotorSys, plus one open-loop test of the standalone model,
+    %   against requirements/requirements.csv. Each test is tagged
     %   with the requirement IDs it verifies; measured values are written to
     %   build/metrics/ by record_metric and collected by run_mil_tests.
 
@@ -27,6 +28,33 @@ classdef MotorCtrlMILTest < sltest.TestCase
     methods
         function r = scenario(tc, name)
             r = tc.Cache.(name);
+        end
+
+        function [v, mode, t] = overhaulOpenLoop(tc, vbus, temp)
+            % Standalone MotorCtrl (normal mode) driven open loop: enable held
+            % high, pos_cmd = 0 and pos_meas ramping at +60 rad/s, i.e. the load
+            % is driven forward by an external (overhauling) torque. The
+            % estimated back-EMF (KE_HAT*GEAR_N*60 = 30 V) moves the current-clamp
+            % band to [25 V, 35 V], so the supervisor voltage limit and the
+            % 0.95*vbus limit become the active constraint.
+            tc.loadSystem('MotorCtrl');
+            Ts = evalin('base', 'Ts');
+            t = (0:400)' * Ts;
+            vals = {zeros(size(t)), 60 * t, zeros(size(t)), vbus + 0 * t, temp + 0 * t, ...
+                    true(size(t)), false(size(t))};
+            names = {'pos_cmd','pos_meas','i_meas','vbus','temp_meas','enable_req','reset_req'};
+            ds = Simulink.SimulationData.Dataset;
+            for k = 1:numel(names)
+                x = vals{k};
+                if k <= 5, x = single(x); end
+                ds = ds.addElement(timeseries(x, t, 'Name', names{k}), names{k});
+            end
+            in = Simulink.SimulationInput('MotorCtrl');
+            in = in.setExternalInput(ds);
+            in = in.setModelParameter('StopTime', sprintf('%.6f', t(end)));
+            out = tc.simulate(in);
+            v = double(squeeze(out.yout.getElement(1).Values.Data));      % v_cmd
+            mode = double(squeeze(out.yout.getElement(2).Values.Data));   % mode
         end
     end
 
@@ -85,11 +113,19 @@ classdef MotorCtrlMILTest < sltest.TestCase
             iMax = max(abs(r.p.plant_i));
             vMax = max(abs(r.k.out_v_cmd));
             vBusRatio = max(abs(r.k.out_v_cmd) ./ double(r.k.in_vbus));
+            % overload scenario: load torque beyond the current-limited torque drives the motor backwards,
+            % so the back-EMF clamp is the active constraint until the fault
+            ro = tc.scenario('overload');
+            tF = tc.firstTime(ro.k.t, ro.k.out_mode == tc.MODE_FAULT);
+            w = ro.p.t >= 0.4 & ro.p.t < tF - 0.01;
+            iOv = abs(ro.p.plant_i(w));
             n = 'currentAndVoltageLimitsDuringStep'; q = {'REQ-004', 'REQ-005'};
             m1 = record_metric(n, q, 'max_abs_motor_current_A', iMax, '<=', 6, 'A');
             m2 = record_metric(n, q, 'max_abs_v_cmd_V', vMax, '<=', 22, 'V');
             m3 = record_metric(n, q, 'max_v_cmd_over_vbus', vBusRatio, '<=', 0.95 + 1e-6, '-');
-            tc.verifyTrue(m1.pass && m2.pass && m3.pass);
+            m4 = record_metric(n, q, 'max_abs_current_overload_clamped_A', max(iOv), '<=', 6, 'A');
+            m5 = record_metric(n, q, 'min_abs_current_overload_clamped_A', min(iOv), '>=', 4.75, 'A');
+            tc.verifyTrue(m1.pass && m2.pass && m3.pass && m4.pass && m5.pass);
         end
     end
 
@@ -196,15 +232,22 @@ classdef MotorCtrlMILTest < sltest.TestCase
             inLimp = k.out_mode == tc.MODE_LIMP;
             vMaxLimp = max(abs(k.out_v_cmd(inLimp)));
             velMaxLimp = max(abs(k.out_vel_est(inLimp & k.t >= 0.8)));
+            % 1.5-1.7 s: temperature inside the 75-80 degC hysteresis band
+            band = k.t >= 1.5 - 1e-9 & k.t < 1.7 - 1e-9;
+            heldInBand = all(k.out_mode(band) == tc.MODE_LIMP);
+            tempBand = double(k.in_temp_meas(band));
             tR = tc.firstTime(k.t, k.t >= 1.5 - 1e-9 & k.out_mode == tc.MODE_RUN);
             tempAtExit = double(k.in_temp_meas(tc.at(r, tR)));
             n = 'limpModeLimitsAndRecovery'; q = {'REQ-010', 'REQ-004'};
             m1 = record_metric(n, q, 'limp_entry_latency_ms', tc.toMs(tL - 0.6), '<=', 2, 'ms');
             m2 = record_metric(n, q, 'max_abs_v_cmd_in_limp_V', vMaxLimp, '<=', 12, 'V');
             m3 = record_metric(n, q, 'max_abs_vel_est_in_limp_move_rad_s', velMaxLimp, '<=', 5.5, 'rad/s');
-            m4 = record_metric(n, q, 'limp_exit_latency_ms', tc.toMs(tR - 1.5), '<=', 2, 'ms');
-            m5 = record_metric(n, q, 'temp_at_limp_exit_degC', tempAtExit, '<=', 75, 'degC');
-            tc.verifyTrue(m1.pass && m2.pass && m3.pass && m4.pass && m5.pass);
+            m4 = record_metric(n, q, 'limp_held_while_temp_75_to_80degC', double(heldInBand), '==', 1, 'bool');
+            m5 = record_metric(n, q, 'min_temp_in_hysteresis_window_degC', min(tempBand), '>=', 75, 'degC');
+            m6 = record_metric(n, q, 'max_temp_in_hysteresis_window_degC', max(tempBand), '<=', 80, 'degC');
+            m7 = record_metric(n, q, 'limp_exit_latency_ms', tc.toMs(tR - 1.7), '<=', 2, 'ms');
+            m8 = record_metric(n, q, 'temp_at_limp_exit_degC', tempAtExit, '<=', 75, 'degC');
+            tc.verifyTrue(m1.pass && m2.pass && m3.pass && m4.pass && m5.pass && m6.pass && m7.pass && m8.pass);
         end
     end
 
@@ -236,6 +279,31 @@ classdef MotorCtrlMILTest < sltest.TestCase
             m3 = record_metric(n, q, 'fault_code', double(code), '==', 8, 'bitmask');
             m4 = record_metric(n, q, 'max_abs_v_cmd_in_fault_V', max(abs(k.out_v_cmd(inFault))), '<=', 0, 'V');
             tc.verifyTrue(m1.pass && m2.pass && m3.pass && m4.pass);
+        end
+    end
+
+    methods (Test, TestTags = {'REQ-004'})
+        function voltageLimitsOpenLoopOverhauling(tc)
+            % In the closed-loop scenarios the back-EMF current clamp keeps
+            % |v_cmd| far below the 22 V / 12 V / 0.95*vbus limits, so those
+            % limits are exercised here, open loop, with an overhauling motion.
+            % Each limit must be reached (it is the active constraint) and
+            % never exceeded.
+            cases = {'run',    24, 25, 22, tc.MODE_RUN;
+                     'limp',   24, 85, 12, tc.MODE_LIMP;
+                     'vbus20', 20, 25, 19, tc.MODE_RUN};
+            n = 'voltageLimitsOpenLoopOverhauling'; q = {'REQ-004'};
+            ok = true;
+            for c = 1:size(cases, 1)
+                [v, mode, t] = tc.overhaulOpenLoop(cases{c, 2}, cases{c, 3});
+                lim = cases{c, 4};
+                win = t >= 0.2 - 1e-9;
+                m1 = record_metric(n, q, ['max_abs_v_cmd_' cases{c, 1} '_V'], max(abs(v)), '<=', lim, 'V');
+                m2 = record_metric(n, q, ['min_v_cmd_' cases{c, 1} '_after_0p2s_V'], min(v(win)), '>=', lim, 'V');
+                m3 = record_metric(n, q, ['mode_' cases{c, 1}], mode(end), '==', cases{c, 5}, 'enum');
+                ok = ok && m1.pass && m2.pass && m3.pass;
+            end
+            tc.verifyTrue(ok, 'voltage limits reached and not exceeded');
         end
     end
 end
