@@ -328,6 +328,10 @@ results/         committed result files (JSON/Markdown)
 tests_py/        pytest checks on the committed results
 ```
 
+## Docs
+
+- [Design notes](docs/DESIGN_NOTES.md): pipeline, key equations, design choices and where each result comes from.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
