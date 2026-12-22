@@ -1,5 +1,9 @@
 # DC motor servo: model-based design with Stateflow, Embedded Coder and MIL/SIL back-to-back testing
 
+![MIL vs SIL closed-loop simulation of the DC motor servo](docs/media/demo.gif)
+
+*Two closed-loop MIL simulation scenarios of the DC motor position servo (limp = over-temperature derating, overcurrent = fault and reset), with the SIL output of the Embedded Coder controller code compiled with `sil/sil_harness.c` under gcc: MIL (green) and SIL (red dashed) v_cmd overlap exactly; bottom: Stateflow supervisor mode (data from a local run of `scripts/run_all.m`, CSVs not committed)*
+
 A small but complete model-based design (MBD) workflow for a DC motor position
 servo, built in MATLAB/Simulink R2026b:
 
